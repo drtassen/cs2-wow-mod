@@ -13,6 +13,7 @@ public enum DbKind
 public interface ISqlDatabase
 {
     string Provider { get; }
+    DbKind Kind { get; }
     bool IsOpen { get; }
     string? LastError { get; }
     Task<bool> OpenAsync(CancellationToken cancellationToken = default);
@@ -72,6 +73,7 @@ public sealed class UnavailableDatabase : ISqlDatabase
     }
 
     public string Provider { get; }
+    public DbKind Kind => Provider == "mysql" ? DbKind.MySql : DbKind.Sqlite;
     public bool IsOpen => false;
     public string? LastError { get; }
     public Task<bool> OpenAsync(CancellationToken cancellationToken = default) => Task.FromResult(false);
@@ -88,11 +90,13 @@ public sealed class SqlDatabase : ISqlDatabase
 
     public SqlDatabase(DbKind kind, Func<DbConnection> connect)
     {
+        Kind = kind;
         Provider = kind == DbKind.MySql ? "mysql" : "sqlite";
         _connect = connect;
     }
 
     public string Provider { get; }
+    public DbKind Kind { get; }
     public bool IsOpen { get; private set; }
     public string? LastError { get; private set; }
 
